@@ -13,7 +13,7 @@ export default {
 
     try {
       const target = new URL('/tarefa', origin);
-      if (target.protocol !== 'https:') throw new Error('HTTPS é obrigatório.');
+      if (!['http:', 'https:'].includes(target.protocol)) throw new Error('Protocolo da API inválido.');
       const id = new URL(request.url).searchParams.get('id');
       if (id !== null) target.searchParams.set('id', id);
 

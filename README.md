@@ -15,7 +15,7 @@ Abra `http://localhost:5173` e inicie a API na porta 8080. Cadastre essa origem 
 
 ## Vercel
 
-Configure `VITE_AUTH0_DOMAIN`, `VITE_AUTH0_CLIENT_ID` e `VITE_AUTH0_AUDIENCE` no projeto Vercel. Em `API_UPSTREAM_URL`, informe a origem HTTPS da API, sem o caminho `/tarefa`. A função da Vercel encaminha o token e as requisições de criação, listagem e exclusão para o back-end.
+Configure `VITE_AUTH0_DOMAIN`, `VITE_AUTH0_CLIENT_ID` e `VITE_AUTH0_AUDIENCE` no projeto Vercel. Em `API_UPSTREAM_URL`, informe a origem HTTP ou HTTPS da API, sem o caminho `/tarefa`. A função da Vercel encaminha o token e as requisições de criação, listagem e exclusão para o back-end.
 
 Adicione a URL pública da Vercel às listas de callback, logout e Web Origins da SPA no Auth0.
 
