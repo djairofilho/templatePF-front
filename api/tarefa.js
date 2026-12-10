@@ -12,7 +12,7 @@ export default {
     }
 
     try {
-      const target = new URL('/tarefa', origin);
+      const target = new URL('/evento', origin);
       if (!['http:', 'https:'].includes(target.protocol)) throw new Error('Protocolo da API inválido.');
       const id = new URL(request.url).searchParams.get('id');
       if (id !== null) target.searchParams.set('id', id);

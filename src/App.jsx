@@ -15,7 +15,7 @@ export default function App() {
 
   const chamarApi = useCallback(async ({ method = 'GET', id, dados, signal } = {}) => {
     const token = await getAccessTokenSilently();
-    const rota = id === undefined ? '/api/tarefa' : `/api/tarefa?id=${encodeURIComponent(id)}`;
+    const rota = id === undefined ? '/api/evento' : `/api/evento?id=${encodeURIComponent(id)}`;
     const headers = { Authorization: `Bearer ${token}` };
     if (dados !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -118,12 +118,21 @@ export default function App() {
               <textarea id="descricao" name="descricao" rows={4} maxLength={2000} required
                 value={formulario.descricao} onChange={atualizarCampo} />
 
-              <label htmlFor="prioridade">Prioridade</label>
-              <select id="prioridade" name="prioridade" value={formulario.prioridade} onChange={atualizarCampo}>
+              {/* <label htmlFor="prioridade">Prioridade</label> */}
+              {/* <select id="prioridade" name="prioridade" value={formulario.prioridade} onChange={atualizarCampo}>
                 {Object.entries(prioridades).map(([valor, rotulo]) => (
                   <option key={valor} value={valor}>{rotulo}</option>
                 ))}
-              </select>
+              </select> */}
+
+              <label htmlFor="data">Data</label>
+              <textarea id="data" name="data" rows={4} maxLength={2000} required
+                value={formulario.data} onChange={atualizarCampo} />
+
+              <label htmlFor="local">Local</label>
+              <textarea id="local" name="local" rows={4} maxLength={2000} required
+                value={formulario.local} onChange={atualizarCampo} />
+
               <button className="principal" disabled={ocupado}>
                 {operacao === 'cadastrar' ? 'Criando…' : 'Criar tarefa'}
               </button>
@@ -142,9 +151,9 @@ export default function App() {
                 <li className="tarefa" key={tarefa.id}>
                   <div className="linha-tarefa">
                     <h3>{tarefa.titulo}</h3>
-                    <span className={`prioridade prioridade-${tarefa.prioridade}`}>
+                    {/* <span className={`prioridade prioridade-${tarefa.prioridade}`}>
                       {prioridades[tarefa.prioridade]}
-                    </span>
+                    </span> */}
                   </div>
                   <p className="descricao">{tarefa.descricao}</p>
                   <div className="linha-tarefa">
