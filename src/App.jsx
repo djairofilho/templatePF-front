@@ -91,6 +91,7 @@ export default function App() {
     <main>
       <header className="cabecalho">
         <h1>Eventos do projeto</h1>
+        {/* Apenas verifico se está logado, mas não tem divisão de tenants ou acesso admin, qualquer usuário pode criar e ver eventos */}
         {isAuthenticated && (
           <div className="conta">
             <span>{user?.email || user?.name}</span>
