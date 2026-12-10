@@ -25,7 +25,7 @@ createRoot(document.getElementById('root')).render(
     </Auth0Provider>
   ) : (
     <main>
-      <h1>Tarefas do projeto</h1>
+      <h1>Eventos do projeto</h1>
       <p>Configure o Auth0 para começar.</p>
       <p>Copie <code>.env.example</code> para <code>.env</code>, preencha os dados
         da aplicação e reinicie <code>npm run dev</code>. Veja o README.</p>

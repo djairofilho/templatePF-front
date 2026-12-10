@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => {
   return {
     server: {
       proxy: {
-        '/api/tarefa': {
+        '/api/evento': {
           target: env.API_UPSTREAM_URL || 'http://127.0.0.1:8080',
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api/, ''),

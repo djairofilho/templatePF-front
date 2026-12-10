@@ -10,7 +10,7 @@ export default {
     if (!origin) {
       return Response.json({ detail: 'Endereço da API não configurado.' }, { status: 503 });
     }
-
+    
     try {
       const target = new URL('/evento', origin);
       if (!['http:', 'https:'].includes(target.protocol)) throw new Error('Protocolo da API inválido.');
@@ -37,7 +37,7 @@ export default {
       }
       return new Response(response.body, { status: response.status, headers: responseHeaders });
     } catch {
-      return Response.json({ detail: 'API de tarefas indisponível.' }, { status: 502 });
+      return Response.json({ detail: 'API de eventos indisponível.' }, { status: 502 });
     }
   },
 };

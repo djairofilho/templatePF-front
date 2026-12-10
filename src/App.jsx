@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 
-const prioridades = { BAIXA: 'Baixa', MEDIA: 'Média', ALTA: 'Alta' };
-const formularioInicial = { titulo: '', descricao: '', prioridade: 'MEDIA' };
+const formularioInicial = { titulo: '', descricao: '', data: '', local: '' };
 
 export default function App() {
   const { isAuthenticated, isLoading, user, error: erroAuth0, loginWithRedirect, logout,
     getAccessTokenSilently } = useAuth0();
-  const [tarefas, setTarefas] = useState([]);
+  const [eventos, setEventos] = useState([]);
   const [formulario, setFormulario] = useState(formularioInicial);
   const [operacao, setOperacao] = useState('');
   const [erro, setErro] = useState('');
@@ -24,8 +23,8 @@ export default function App() {
     if (resposta.ok) return resposta.json();
     if (resposta.status === 401) throw new Error('Sua sessão expirou. Saia e entre novamente.');
     if (resposta.status === 403) throw new Error('O Auth0 não enviou o e-mail da sua conta para a API.');
-    if (resposta.status === 400) throw new Error('Confira os campos da tarefa e tente novamente.');
-    if (resposta.status === 404 && method === 'DELETE') throw new Error('Essa tarefa já foi removida.');
+    if (resposta.status === 400) throw new Error('Confira os campos do evento e tente novamente.');
+    if (resposta.status === 404 && method === 'DELETE') throw new Error('Esse evento já foi removido.');
     throw new Error('Não foi possível concluir a operação. Tente novamente.');
   }, [getAccessTokenSilently]);
 
@@ -33,7 +32,7 @@ export default function App() {
     setOperacao('listar');
     setErro('');
     try {
-      setTarefas(await chamarApi({ signal }));
+      setEventos(await chamarApi({ signal }));
     } catch (e) {
       if (!signal?.aborted) setErro(e.message);
     } finally {
@@ -54,10 +53,10 @@ export default function App() {
     setErro('');
     setMensagem('');
     try {
-      const nova = await chamarApi({ method: 'POST', dados: formulario });
-      setTarefas((atuais) => [nova, ...atuais]);
+      const novo = await chamarApi({ method: 'POST', dados: formulario });
+      setEventos((atuais) => [novo, ...atuais]);
       setFormulario(formularioInicial);
-      setMensagem('Tarefa criada.');
+      setMensagem('Evento criado.');
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -65,15 +64,15 @@ export default function App() {
     }
   }
 
-  async function excluir(tarefa) {
-    if (!window.confirm(`Excluir a tarefa “${tarefa.titulo}”?`)) return;
+  async function excluir(evento) {
+    if (!window.confirm(`Excluir o evento “${evento.titulo}”?`)) return;
     setOperacao('excluir');
     setErro('');
     setMensagem('');
     try {
-      await chamarApi({ method: 'DELETE', id: tarefa.id });
-      setTarefas((atuais) => atuais.filter(({ id }) => id !== tarefa.id));
-      setMensagem('Tarefa excluída.');
+      await chamarApi({ method: 'DELETE', id: evento.id });
+      setEventos((atuais) => atuais.filter(({ id }) => id !== evento.id));
+      setMensagem('Evento excluído.');
     } catch (e) {
       setErro(e.message);
     } finally {
@@ -91,7 +90,7 @@ export default function App() {
   return (
     <main>
       <header className="cabecalho">
-        <h1>Tarefas do projeto</h1>
+        <h1>Eventos do projeto</h1>
         {isAuthenticated && (
           <div className="conta">
             <span>{user?.email || user?.name}</span>
@@ -108,7 +107,7 @@ export default function App() {
       {isLoading ? <p role="status">Carregando sessão…</p> : isAuthenticated ? (
         <div className="painel">
           <section aria-labelledby="titulo-cadastro">
-            <h2 id="titulo-cadastro">Nova tarefa</h2>
+            <h2 id="titulo-cadastro">Novo evento</h2>
             <form onSubmit={cadastrar}>
               <label htmlFor="titulo">Título</label>
               <input id="titulo" name="titulo" maxLength={120} required
@@ -118,49 +117,44 @@ export default function App() {
               <textarea id="descricao" name="descricao" rows={4} maxLength={2000} required
                 value={formulario.descricao} onChange={atualizarCampo} />
 
-              {/* <label htmlFor="prioridade">Prioridade</label> */}
-              {/* <select id="prioridade" name="prioridade" value={formulario.prioridade} onChange={atualizarCampo}>
-                {Object.entries(prioridades).map(([valor, rotulo]) => (
-                  <option key={valor} value={valor}>{rotulo}</option>
-                ))}
-              </select> */}
-
-              <label htmlFor="data">Data</label>
-              <textarea id="data" name="data" rows={4} maxLength={2000} required
+              <label htmlFor="data">Data do evento</label>
+              <input id="data" name="data" type="date" required
                 value={formulario.data} onChange={atualizarCampo} />
 
               <label htmlFor="local">Local</label>
-              <textarea id="local" name="local" rows={4} maxLength={2000} required
+              <input id="local" name="local" maxLength={2000} required
                 value={formulario.local} onChange={atualizarCampo} />
 
               <button className="principal" disabled={ocupado}>
-                {operacao === 'cadastrar' ? 'Criando…' : 'Criar tarefa'}
+                {operacao === 'cadastrar' ? 'Criando…' : 'Criar evento'}
               </button>
             </form>
           </section>
 
           <section aria-labelledby="titulo-listagem" aria-busy={operacao === 'listar'}>
             <div className="barra-listagem">
-              <h2 id="titulo-listagem">Tarefas</h2>
+              <h2 id="titulo-listagem">Eventos</h2>
               <button type="button" disabled={ocupado} onClick={() => listar()}>Atualizar</button>
             </div>
-            {operacao === 'listar' && <p role="status">Carregando tarefas…</p>}
-            {tarefas.length === 0 && !ocupado && !erro && <p>Nenhuma tarefa cadastrada.</p>}
-            <ul className="tarefas">
-              {tarefas.map((tarefa) => (
-                <li className="tarefa" key={tarefa.id}>
-                  <div className="linha-tarefa">
-                    <h3>{tarefa.titulo}</h3>
-                    {/* <span className={`prioridade prioridade-${tarefa.prioridade}`}>
-                      {prioridades[tarefa.prioridade]}
-                    </span> */}
-                  </div>
-                  <p className="descricao">{tarefa.descricao}</p>
-                  <div className="linha-tarefa">
-                    <small>Criada por {tarefa.emailCriador}</small>
+            {operacao === 'listar' && <p role="status">Carregando eventos…</p>}
+            {eventos.length === 0 && !ocupado && !erro && <p>Nenhum evento cadastrado.</p>}
+            <ul className="eventos">
+              {eventos.map((evento) => (
+                <li className="evento" key={evento.id}>
+                  <div className="linha-evento">
+                    <h3>{evento.titulo}</h3>
                     <button className="excluir" type="button" disabled={ocupado}
-                      aria-label={`Excluir ${tarefa.titulo}`} onClick={() => excluir(tarefa)}>Excluir</button>
+                      aria-label={`Excluir ${evento.titulo}`} onClick={() => excluir(evento)}>Excluir</button>
                   </div>
+                  <p className="descricao">{evento.descricao}</p>
+                  <dl className="detalhes-evento">
+                    <dt>Data</dt>
+                    <dd>{evento.data?.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1') || 'Não informada'}</dd>
+                    <dt>Local</dt>
+                    <dd>{evento.local || 'Não informado'}</dd>
+                    <dt>Organizador</dt>
+                    <dd>{evento.emailCriador}</dd>
+                  </dl>
                 </li>
               ))}
             </ul>
@@ -168,7 +162,7 @@ export default function App() {
         </div>
       ) : (
         <section className="login">
-          <p>Entre para criar, consultar e excluir tarefas.</p>
+          <p>Entre para criar, consultar e excluir eventos.</p>
           <button className="principal" type="button"
             onClick={() => loginWithRedirect().catch((e) => setErro(e.message))}>Entrar com Auth0</button>
         </section>
